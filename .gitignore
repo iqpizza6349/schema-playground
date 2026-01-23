@@ -39,4 +39,4 @@ build/
 .DS_Store
 
 ### file database ###
-data
+/data
