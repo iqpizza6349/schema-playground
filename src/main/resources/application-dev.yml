@@ -1,0 +1,4 @@
+
+# logging
+logging.level:
+    io.iqpizza6349.schemaplayground: DEBUG
