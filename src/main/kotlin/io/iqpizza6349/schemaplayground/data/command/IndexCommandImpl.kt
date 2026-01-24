@@ -14,7 +14,7 @@ class IndexCommandImpl(
     override fun insert(tableId: Long, index: IndexDef): IndexDef {
         jdbcTemplate.update(
             """
-                INSERT INTO table_index (table_id, name, column_names, is_unique)
+                INSERT INTO table_index (table_id, index_name, idx_column_names, is_unique)
                 VALUES (:table_id, :name, :column_names, :is_unique)
             """.trimIndent(),
             params {
@@ -27,13 +27,15 @@ class IndexCommandImpl(
         return index
     }
 
-    override fun delete(index: IndexDef) {
+    override fun delete(tableId: Long, index: IndexDef) {
         jdbcTemplate.update(
             """
                 DELETE FROM table_index
-                WHERE name = :name
+                WHERE table_id = :table_id
+                  AND index_name = :name
             """.trimIndent(),
             params {
+                put("table_id", tableId)
                 put("name", index.name)
             }
         )

@@ -6,7 +6,7 @@ interface UniqueConstraintCommand {
 
     fun insert(tableId: Long, uniqueConstraint: UniqueConstraintDef): UniqueConstraintDef
 
-    fun delete(uniqueConstraint: UniqueConstraintDef)
+    fun delete(tableId: Long, uniqueConstraint: UniqueConstraintDef)
 
     fun deleteByTableId(tableId: Long)
 }

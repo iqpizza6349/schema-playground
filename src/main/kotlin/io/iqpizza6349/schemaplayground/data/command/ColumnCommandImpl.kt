@@ -14,7 +14,7 @@ class ColumnCommandImpl(
     override fun insert(tableId: Long, column: ColumnDef): ColumnDef {
         jdbcTemplate.update(
             """
-                INSERT INTO table_column (table_id, name, logical_type, length, scale, nullable, default_value)
+                INSERT INTO table_column (table_id, name, logical_type, column_length, column_scale, is_nullable, default_value)
                 VALUES (:table_id, :name, :logical_type, :length, :scale, :nullable, :default_value)
             """.trimIndent(),
             params {
@@ -30,15 +30,17 @@ class ColumnCommandImpl(
         return column
     }
 
-    override fun update(column: ColumnDef) {
+    override fun update(tableId: Long, column: ColumnDef) {
         jdbcTemplate.update(
             """
                 UPDATE table_column
-                SET logical_type = :logical_type, length = :length, scale = :scale,
-                    nullable = :nullable, default_value = :default_value
-                WHERE name = :name
+                SET logical_type = :logical_type, column_length = :length, column_scale = :scale,
+                    is_nullable = :nullable, default_value = :default_value
+                WHERE table_id = :table_id
+                  AND name = :name
             """.trimIndent(),
             params {
+                put("table_id", tableId)
                 put("name", column.name)
                 put("logical_type", column.logicalType.name)
                 put("length", column.length)
@@ -63,13 +65,15 @@ class ColumnCommandImpl(
         )
     }
 
-    override fun delete(column: ColumnDef) {
+    override fun delete(tableId: Long, column: ColumnDef) {
         jdbcTemplate.update(
             """
                 DELETE FROM table_column
-                WHERE name = :name
+                WHERE table_id = :table_id
+                  AND name = :name
             """.trimIndent(),
             params {
+                put("table_id", tableId)
                 put("name", column.name)
             }
         )

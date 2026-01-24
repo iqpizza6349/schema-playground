@@ -6,7 +6,7 @@ interface IndexCommand {
 
     fun insert(tableId: Long, index: IndexDef): IndexDef
 
-    fun delete(index: IndexDef)
+    fun delete(tableId: Long, index: IndexDef)
 
     fun deleteByTableId(tableId: Long)
 }
