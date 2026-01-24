@@ -8,12 +8,12 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Primary
 import org.springframework.context.annotation.Profile
 import org.springframework.core.io.ClassPathResource
-import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.datasource.init.DataSourceInitializer
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator
 import javax.sql.DataSource
 import org.h2.tools.Server
 import org.slf4j.LoggerFactory
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 
 @Configuration
 class DataSourceConfig {
@@ -47,18 +47,19 @@ class DataSourceConfig {
         return DataSourceBuilder.create().build()
     }
 
+    @Primary
     @Bean(name = ["metadataJdbcTemplate"])
     fun metadataJdbcTemplate(
         @Qualifier("metadataDataSource") dataSource: DataSource
-    ): JdbcTemplate {
-        return JdbcTemplate(dataSource)
+    ): NamedParameterJdbcTemplate {
+        return NamedParameterJdbcTemplate(dataSource)
     }
 
     @Bean(name = ["sandboxJdbcTemplate"])
     fun sandboxJdbcTemplate(
         @Qualifier("sandboxDataSource") dataSource: DataSource
-    ): JdbcTemplate {
-        return JdbcTemplate(dataSource)
+    ): NamedParameterJdbcTemplate {
+        return NamedParameterJdbcTemplate(dataSource)
     }
 
     @Bean(initMethod = "start", destroyMethod = "stop")
