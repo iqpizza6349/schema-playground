@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main :: layout('Schema Playground - Home', ~{::content})}">
+<head></head>
+<body>
+<div th:fragment="content">
+  <div class="row justify-content-center mt-5">
+    <div class="col-md-8">
+      <div class="text-center">
+        <h1 class="display-4 mb-4">
+          <i class="bi bi-database-fill text-primary"></i>
+          Schema Playground
+        </h1>
+        <p class="lead">Design database schemas, generate DDL, and test SQL queries</p>
+
+        <div class="mt-5">
+          <a th:href="@{/projects}" class="btn btn-primary btn-lg me-3">
+            <i class="bi bi-folder"></i> View Projects
+          </a>
+          <button class="btn btn-outline-primary btn-lg" data-bs-toggle="modal" data-bs-target="#createProjectModal">
+            <i class="bi bi-plus-circle"></i> Create Project
+          </button>
+        </div>
+      </div>
+
+      <div class="row mt-5">
+        <div class="col-md-4">
+          <div class="card text-center">
+            <div class="card-body">
+              <i class="bi bi-table display-4 text-primary"></i>
+              <h5 class="card-title mt-3">Design Tables</h5>
+              <p class="card-text">Create and design database tables with columns, constraints, and indexes</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card text-center">
+            <div class="card-body">
+              <i class="bi bi-file-code display-4 text-success"></i>
+              <h5 class="card-title mt-3">Generate DDL</h5>
+              <p class="card-text">Generate DDL for multiple database dialects (H2, PostgreSQL)</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card text-center">
+            <div class="card-body">
+              <i class="bi bi-play-circle display-4 text-warning"></i>
+              <h5 class="card-title mt-3">Test SQL</h5>
+              <p class="card-text">Execute DDL and test SQL queries in a sandbox database</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Project Modal -->
+  <div class="modal fade" id="createProjectModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Create New Project</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="createProjectForm">
+            <div class="mb-3">
+              <label class="form-label">Project Name</label>
+              <input type="text" class="form-control" id="projectName" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Target Dialect</label>
+              <select class="form-select" id="projectDialect" required>
+                <option value="H2">H2 Database</option>
+                <option value="POSTGRESQL">PostgreSQL</option>
+              </select>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="createProject()">Create</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function createProject() {
+      const name = document.getElementById('projectName').value;
+      const dialect = document.getElementById('projectDialect').value;
+
+      fetch('/api/projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, targetDialect: dialect })
+      })
+      .then(response => {
+        if (response.ok) {
+          window.location.href = '/projects';
+        } else {
+          alert('Failed to create project');
+        }
+      });
+    }
+  </script>
+</div>
+</body>
+</html>
