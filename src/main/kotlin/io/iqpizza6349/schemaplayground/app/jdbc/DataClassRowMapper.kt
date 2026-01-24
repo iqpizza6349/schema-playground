@@ -3,6 +3,7 @@ package io.iqpizza6349.schemaplayground.app.jdbc
 import org.springframework.jdbc.core.RowMapper
 import java.math.BigDecimal
 import java.sql.ResultSet
+import java.sql.SQLException
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -26,12 +27,25 @@ class DataClassRowMapper<T : Any>(
         val constructor = kClass.primaryConstructor
             ?: throw IllegalArgumentException("${kClass.simpleName} has no primary constructor")
 
-        val args = constructor.parameters.associateWith { param ->
+        val args = constructor.parameters.mapNotNull { param ->
             val columnName = columnNameMapping[param.name] ?: param.name!!.toSnakeCase()
-            getValueFromResultSet(rs, columnName, param)
-        }
+            if (!hasColumn(rs, columnName)) {
+                if (param.isOptional) return@mapNotNull null
+                throw IllegalArgumentException("Column '$columnName' not found for required parameter '${param.name}'")
+            }
+            param to getValueFromResultSet(rs, columnName, param)
+        }.toMap()
 
         return constructor.callBy(args)
+    }
+
+    private fun hasColumn(rs: ResultSet, columnName: String): Boolean {
+        return try {
+            rs.findColumn(columnName)
+            true
+        } catch (e: SQLException) {
+            false
+        }
     }
 
     private fun getValueFromResultSet(rs: ResultSet, columnName: String, param: KParameter): Any? {

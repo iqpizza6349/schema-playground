@@ -32,7 +32,7 @@ inline fun <reified T : Any> NamedParameterJdbcTemplate.queryForDataClass(
     sql: String,
     params: Map<String, Any?> = emptyMap()
 ) : T? {
-    return queryForObject(sql, params, DataClassRowMapper.create<T>())
+    return this.queryForObject(sql, params, DataClassRowMapper.create<T>())
 }
 
 /**

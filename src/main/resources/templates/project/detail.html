@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main :: layout(${project.name}, ~{::content})}">
+<head></head>
+<body>
+<div th:fragment="content">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a th:href="@{/projects}">Projects</a></li>
+      <li class="breadcrumb-item active" th:text="${project.name}">Project</li>
+    </ol>
+  </nav>
+
+  <h2 th:text="${project.name}">Project Name</h2>
+  <p>Dialect: <span class="badge bg-secondary" th:text="${project.targetDialect}">H2</span></p>
+
+  <div class="btn-group mb-3" role="group">
+    <a th:href="@{/projects/{id}/design(id=${project.id})}" class="btn btn-primary">
+      <i class="bi bi-pencil"></i> Design Tables
+    </a>
+    <a th:href="@{/projects/{id}/ddl(id=${project.id})}" class="btn btn-success">
+      <i class="bi bi-file-code"></i> Generate DDL
+    </a>
+    <a th:href="@{/projects/{id}/sql(id=${project.id})}" class="btn btn-warning">
+      <i class="bi bi-play-circle"></i> SQL Editor
+    </a>
+  </div>
+
+  <h3>Tables</h3>
+  <div class="alert alert-info" th:if="${#lists.isEmpty(tables)}">
+    No tables yet. Start designing tables!
+  </div>
+
+  <div class="list-group">
+    <div class="list-group-item" th:each="table : ${tables}">
+      <h5 th:text="${table.name}">Table Name</h5>
+      <p class="mb-1" th:text="${#lists.size(table.columns)} + ' column(s)'">Columns</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

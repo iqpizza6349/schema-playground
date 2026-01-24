@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main :: layout('SQL Editor', ~{::content})}">
+<head></head>
+<body>
+<div th:fragment="content">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a th:href="@{/projects}">Projects</a></li>
+      <li class="breadcrumb-item"><a th:href="@{/projects/{id}(id=${project.id})}" th:text="${project.name}">Project</a></li>
+      <li class="breadcrumb-item active">SQL Editor</li>
+    </ol>
+  </nav>
+
+  <h2>SQL Editor - <span th:text="${project.name}">Project</span></h2>
+
+  <div class="alert alert-info">
+    <strong>Note:</strong> Execute your project's DDL on the sandbox first using the DDL Generator page.
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-md-12">
+      <div class="mb-3">
+        <label class="form-label">SQL Query</label>
+        <textarea class="form-control font-monospace" id="sqlEditor" rows="8"
+                  placeholder="SELECT * FROM your_table"></textarea>
+      </div>
+
+      <button class="btn btn-primary mb-3" onclick="executeQuery()">
+        <i class="bi bi-play-circle"></i> Execute Query
+      </button>
+      <button class="btn btn-warning mb-3" onclick="executeUpdate()">
+        <i class="bi bi-pencil"></i> Execute Update
+      </button>
+      <button class="btn btn-danger mb-3" onclick="resetSandbox()">
+        <i class="bi bi-arrow-counterclockwise"></i> Reset Sandbox
+      </button>
+
+      <div id="queryResult" class="mt-3" style="display: none;">
+        <h5>Query Results</h5>
+        <div id="resultContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function executeQuery() {
+      const sql = document.getElementById('sqlEditor').value;
+      fetch('/api/sql/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sql })
+      })
+      .then(response => response.json())
+      .then(result => displayQueryResult(result));
+    }
+
+    function executeUpdate() {
+      const sql = document.getElementById('sqlEditor').value;
+      fetch('/api/sql/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sql })
+      })
+      .then(response => response.json())
+      .then(result => displayUpdateResult(result));
+    }
+
+    function displayQueryResult(result) {
+      const resultDiv = document.getElementById('queryResult');
+      const contentDiv = document.getElementById('resultContent');
+      resultDiv.style.display = 'block';
+
+      if (!result.success) {
+        contentDiv.innerHTML = `<div class="alert alert-danger">${result.error}</div>`;
+        return;
+      }
+
+      if (result.rowCount === 0) {
+        contentDiv.innerHTML = '<div class="alert alert-info">No results found</div>';
+        return;
+      }
+
+      let html = '<div class="table-responsive"><table class="table table-striped"><thead><tr>';
+      result.columns.forEach(col => html += `<th>${col}</th>`);
+      html += '</tr></thead><tbody>';
+      result.rows.forEach(row => {
+        html += '<tr>';
+        result.columns.forEach(col => html += `<td>${row[col] ?? 'NULL'}</td>`);
+        html += '</tr>';
+      });
+      html += '</tbody></table></div>';
+      html += `<p class="text-muted">${result.rowCount} row(s) returned</p>`;
+      contentDiv.innerHTML = html;
+    }
+
+    function displayUpdateResult(result) {
+      const resultDiv = document.getElementById('queryResult');
+      const contentDiv = document.getElementById('resultContent');
+      resultDiv.style.display = 'block';
+
+      const alertClass = result.success ? 'alert-success' : 'alert-danger';
+      contentDiv.innerHTML = `<div class="alert ${alertClass}">${result.message}</div>`;
+    }
+
+    function resetSandbox() {
+      if (confirm('Are you sure you want to reset the sandbox database? All data will be lost.')) {
+        fetch('/api/schema/reset', { method: 'POST' })
+        .then(response => response.json())
+        .then(result => {
+          alert(result.message);
+        });
+      }
+    }
+  </script>
+</div>
+</body>
+</html>

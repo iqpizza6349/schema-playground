@@ -19,7 +19,7 @@ open class RequestContext(
 
 @Component
 class RequestContextHolder {
-    fun getClientIp(): String = TODO()
+    fun getClientIp(): String = LOCAL.get()?.clientIp ?: "0:0:0:0:0:0:0:1"
 
     companion object {
         const val UNKNOWN_IP = "UNKNOWN IP"

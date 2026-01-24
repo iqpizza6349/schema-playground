@@ -5,9 +5,10 @@ import io.iqpizza6349.schemaplayground.app.jdbc.params
 import io.iqpizza6349.schemaplayground.project.domain.Project
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
+import org.springframework.stereotype.Component
 import org.springframework.stereotype.Repository
 
-@Repository
+@Component
 class ProjectCommandImpl(
     @param:Qualifier("metadataJdbcTemplate") private val jdbcTemplate: NamedParameterJdbcTemplate
 ) : ProjectCommand {

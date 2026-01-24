@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main :: layout('Table Designer', ~{::content})}">
+<head></head>
+<body>
+<div th:fragment="content">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a th:href="@{/projects}">Projects</a></li>
+      <li class="breadcrumb-item"><a th:href="@{/projects/{id}(id=${project.id})}" th:text="${project.name}">Project</a></li>
+      <li class="breadcrumb-item active">Design Tables</li>
+    </ol>
+  </nav>
+
+  <h2>Table Designer - <span th:text="${project.name}">Project</span></h2>
+
+  <div class="row mt-4">
+    <div class="col-md-3">
+      <h5>Tables</h5>
+      <button class="btn btn-sm btn-primary mb-2" data-bs-toggle="modal" data-bs-target="#createTableModal">
+        <i class="bi bi-plus"></i> New Table
+      </button>
+      <div class="list-group" id="tableList">
+        <button type="button" class="list-group-item list-group-item-action"
+                th:each="table : ${tables}"
+                th:text="${table.name}"
+                th:onclick="'loadTable(' + ${table.id} + ')'">
+          Table Name
+        </button>
+      </div>
+    </div>
+    <div class="col-md-9">
+      <div id="tableEditor" style="display: none;">
+        <h5 id="currentTableName"></h5>
+        <div id="columnList"></div>
+        <button class="btn btn-sm btn-success mt-2" onclick="addColumn()">
+          <i class="bi bi-plus"></i> Add Column
+        </button>
+        <button class="btn btn-sm btn-primary mt-2" onclick="saveTable()">
+          <i class="bi bi-save"></i> Save Table
+        </button>
+      </div>
+      <div id="emptyState" th:if="${#lists.isEmpty(tables)}">
+        <p class="text-muted">Create a table to start designing</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Table Modal -->
+  <div class="modal fade" id="createTableModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Create New Table</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Table Name</label>
+            <input type="text" class="form-control" id="newTableName" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="createTable()">Create</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script th:inline="javascript">
+    const projectId = [[${project.id}]];
+    let currentTableId = null;
+    let columns = [];
+
+    function createTable() {
+      const name = document.getElementById('newTableName').value;
+      fetch('/api/tables', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, name })
+      })
+      .then(response => response.ok ? location.reload() : alert('Failed to create table'));
+    }
+
+    function loadTable(tableId) {
+      currentTableId = tableId;
+      fetch(`/api/tables/${tableId}`)
+      .then(response => response.json())
+      .then(table => {
+        document.getElementById('currentTableName').innerText = table.name;
+        columns = table.columns || [];
+        renderColumns();
+        document.getElementById('tableEditor').style.display = 'block';
+      });
+    }
+
+    function renderColumns() {
+      const container = document.getElementById('columnList');
+      container.innerHTML = columns.map((col, idx) => `
+                    <div class="card mb-2">
+                        <div class="card-body">
+                            <strong>${col.name}</strong> - ${col.logicalType}
+                            ${col.nullable ? '' : '(NOT NULL)'}
+                        </div>
+                    </div>
+                `).join('');
+    }
+
+    function addColumn() {
+      const name = prompt('Column name:');
+      if (name) {
+        columns.push({
+          name,
+          logicalType: 'STRING',
+          nullable: true
+        });
+        renderColumns();
+      }
+    }
+
+    function saveTable() {
+      fetch(`/api/tables/${currentTableId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          columns,
+          primaryKey: null,
+          uniqueConstraints: [],
+          indexes: []
+        })
+      })
+      .then(response => response.ok ? alert('Table saved!') : alert('Failed to save'));
+    }
+  </script>
+</div>
+</body>
+</html>

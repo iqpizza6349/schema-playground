@@ -9,9 +9,9 @@ import io.iqpizza6349.schemaplayground.app.jdbc.queryPageCustom
 import io.iqpizza6349.schemaplayground.project.domain.Project
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
-import org.springframework.stereotype.Repository
+import org.springframework.stereotype.Component
 
-@Repository
+@Component
 class ProjectQueryImpl(
     @param:Qualifier("metadataJdbcTemplate") private val jdbcTemplate: NamedParameterJdbcTemplate
 ) : ProjectQuery {

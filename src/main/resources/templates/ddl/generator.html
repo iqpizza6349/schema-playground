@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main :: layout('DDL Generator', ~{::content})}">
+<head></head>
+<body>
+<div th:fragment="content">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a th:href="@{/projects}">Projects</a></li>
+      <li class="breadcrumb-item"><a th:href="@{/projects/{id}(id=${project.id})}" th:text="${project.name}">Project</a></li>
+      <li class="breadcrumb-item active">DDL Generator</li>
+    </ol>
+  </nav>
+
+  <h2>DDL Generator - <span th:text="${project.name}">Project</span></h2>
+
+  <div class="row mt-4">
+    <div class="col-md-12">
+      <div class="mb-3">
+        <label class="form-label">Target Dialect</label>
+        <select class="form-select" id="dialectSelect" onchange="generateDDL()">
+          <option value="H2" th:selected="${project.targetDialect == 'H2'}">H2 Database</option>
+          <option value="POSTGRESQL" th:selected="${project.targetDialect == 'POSTGRESQL'}">PostgreSQL</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary mb-3" onclick="generateDDL()">
+        <i class="bi bi-file-code"></i> Generate DDL
+      </button>
+      <button class="btn btn-success mb-3" onclick="executeDDL()">
+        <i class="bi bi-play-circle"></i> Execute on Sandbox
+      </button>
+
+      <div>
+        <h5>Generated DDL</h5>
+        <pre id="ddlOutput" class="bg-light p-3 border rounded" style="min-height: 300px;"></pre>
+      </div>
+
+      <div id="executionResult" class="alert" style="display: none;"></div>
+    </div>
+  </div>
+
+  <script th:inline="javascript">
+    const projectId = [[${project.id}]];
+
+    function generateDDL() {
+      const dialect = document.getElementById('dialectSelect').value;
+      fetch(`/api/ddl/projects/${projectId}?dialect=${dialect}`)
+      .then(response => response.text())
+      .then(ddl => {
+        document.getElementById('ddlOutput').innerText = ddl;
+      })
+      .catch(err => alert('Failed to generate DDL'));
+    }
+
+    function executeDDL() {
+      fetch(`/api/schema/execute/${projectId}`, { method: 'POST' })
+      .then(response => response.json())
+      .then(result => {
+        const resultDiv = document.getElementById('executionResult');
+        resultDiv.style.display = 'block';
+        resultDiv.className = result.success ? 'alert alert-success' : 'alert alert-danger';
+        resultDiv.innerText = result.message;
+      });
+    }
+
+    // Generate DDL on page load
+    generateDDL();
+  </script>
+</div>
+</body>
+</html>
