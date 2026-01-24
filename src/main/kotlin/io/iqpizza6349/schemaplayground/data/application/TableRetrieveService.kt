@@ -12,17 +12,18 @@ class TableRetrieveService(
     private val tableQuery: TableQuery
 ) {
 
-    fun findById(id: Long): TableDef? {
+    fun findById(id: Long): TableDef {
         return tableQuery.findById(id)
+            ?: throw NoSuchElementException("Table with id $id does not exist")
     }
 
     fun getById(id: Long): TableDef {
         return tableQuery.findById(id)
-            ?: throw IllegalArgumentException("Table not found: $id")
+            ?: throw NoSuchElementException("Table not found: $id")
     }
 
-    fun findAllByProject(project: Project): List<TableDef> {
-        return tableQuery.findAllByProject(project)
+    fun findAllByProject(projectId: Long): List<TableDef> {
+        return tableQuery.findAllByProject(projectId)
     }
 
     fun findByProjectAndName(project: Project, name: String): TableDef? {

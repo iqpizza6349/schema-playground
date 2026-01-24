@@ -14,7 +14,7 @@ class UniqueConstraintCommandImpl(
     override fun insert(tableId: Long, uniqueConstraint: UniqueConstraintDef): UniqueConstraintDef {
         jdbcTemplate.update(
             """
-                INSERT INTO unique_constraint_definition (table_id, name, column_names)
+                INSERT INTO table_unique_constraint (table_id, name, column_names)
                 VALUES (:table_id, :name, :column_names)
             """.trimIndent(),
             params {
@@ -29,7 +29,7 @@ class UniqueConstraintCommandImpl(
     override fun delete(uniqueConstraint: UniqueConstraintDef) {
         jdbcTemplate.update(
             """
-                DELETE FROM unique_constraint_definition
+                DELETE FROM table_unique_constraint
                 WHERE name = :name
             """.trimIndent(),
             params {
@@ -41,7 +41,7 @@ class UniqueConstraintCommandImpl(
     override fun deleteByTableId(tableId: Long) {
         jdbcTemplate.update(
             """
-                DELETE FROM unique_constraint_definition
+                DELETE FROM table_unique_constraint
                 WHERE table_id = :table_id
             """.trimIndent(),
             params {

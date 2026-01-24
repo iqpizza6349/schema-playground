@@ -5,7 +5,7 @@ import io.iqpizza6349.schemaplayground.project.domain.Project
 
 interface TableQuery {
 
-    fun findAllByProject(project: Project): List<TableDef>
+    fun findAllByProject(projectId: Long): List<TableDef>
 
     fun findByProjectAndName(project: Project, name: String): TableDef?
 

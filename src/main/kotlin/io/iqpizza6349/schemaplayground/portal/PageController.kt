@@ -2,7 +2,7 @@ package io.iqpizza6349.schemaplayground.portal
 
 import io.iqpizza6349.schemaplayground.app.jdbc.pagination.PageRequest
 import io.iqpizza6349.schemaplayground.app.jdbc.pagination.Sort
-import io.iqpizza6349.schemaplayground.data.application.TableDesignService
+import io.iqpizza6349.schemaplayground.data.application.TableRetrieveService
 import io.iqpizza6349.schemaplayground.project.application.ProjectPaginateService
 import io.iqpizza6349.schemaplayground.project.application.ProjectRetrieveService
 import org.springframework.stereotype.Controller
@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam
 class PageController(
     private val projectRetrieveService: ProjectRetrieveService,
     private val projectPaginateService: ProjectPaginateService,
-    private val tableDesignService: TableDesignService
+    private val tableRetrieveService: TableRetrieveService
 ) {
 
     @GetMapping("/")
@@ -42,7 +42,7 @@ class PageController(
     ) : String {
         return try {
             val project = projectRetrieveService.retrieveProject(id)
-            val tables = tableDesignService.findAllByProject(project)
+            val tables = tableRetrieveService.findAllByProject(project.id!!)
             model.addAttribute("project", project)
             model.addAttribute("tables", tables)
             "project/detail"
@@ -62,7 +62,7 @@ class PageController(
     ) : String {
         return try {
             val project = projectRetrieveService.retrieveProject(id)
-            val tables = tableDesignService.findAllByProject(project)
+            val tables = tableRetrieveService.findAllByProject(project.id!!)
             model.addAttribute("project", project)
             model.addAttribute("tables", tables)
             "table/design"

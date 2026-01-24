@@ -14,7 +14,7 @@ class ColumnCommandImpl(
     override fun insert(tableId: Long, column: ColumnDef): ColumnDef {
         jdbcTemplate.update(
             """
-                INSERT INTO column_definition (table_id, name, logical_type, length, scale, nullable, default_value)
+                INSERT INTO table_column (table_id, name, logical_type, length, scale, nullable, default_value)
                 VALUES (:table_id, :name, :logical_type, :length, :scale, :nullable, :default_value)
             """.trimIndent(),
             params {
@@ -33,7 +33,7 @@ class ColumnCommandImpl(
     override fun update(column: ColumnDef) {
         jdbcTemplate.update(
             """
-                UPDATE column_definition
+                UPDATE table_column
                 SET logical_type = :logical_type, length = :length, scale = :scale,
                     nullable = :nullable, default_value = :default_value
                 WHERE name = :name
@@ -52,7 +52,7 @@ class ColumnCommandImpl(
     override fun updateColumnName(tableId: Long, column: ColumnDef) {
         jdbcTemplate.update(
             """
-                UPDATE column_definition
+                UPDATE table_column
                 SET name = :name
                 WHERE table_id = :table_id
             """.trimIndent(),
@@ -66,7 +66,7 @@ class ColumnCommandImpl(
     override fun delete(column: ColumnDef) {
         jdbcTemplate.update(
             """
-                DELETE FROM column_definition
+                DELETE FROM table_column
                 WHERE name = :name
             """.trimIndent(),
             params {
@@ -78,7 +78,7 @@ class ColumnCommandImpl(
     override fun deleteByTableId(tableId: Long) {
         jdbcTemplate.update(
             """
-                DELETE FROM column_definition
+                DELETE FROM table_column
                 WHERE table_id = :table_id
             """.trimIndent(),
             params {

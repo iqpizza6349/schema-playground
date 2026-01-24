@@ -86,7 +86,8 @@
       currentTableId = tableId;
       fetch(`/api/tables/${tableId}`)
       .then(response => response.json())
-      .then(table => {
+      .then(response => {
+        const table = response.result;
         document.getElementById('currentTableName').innerText = table.name;
         columns = table.columns || [];
         renderColumns();

@@ -15,9 +15,14 @@ class TableCreateService(
 ) {
 
     @Transactional
-    fun create(table: TableDef): TableDef {
-        validateProjectExists(table.projectId)
-        validateTableNameUnique(table.projectId, table.name)
+    fun create(projectId: Long, tableName: String): TableDef {
+        validateProjectExists(projectId)
+        validateTableNameUnique(projectId, tableName)
+
+        val table = TableDef(
+            projectId = projectId,
+            name = tableName
+        )
         return tableCommand.saveAggregate(table)
     }
 
