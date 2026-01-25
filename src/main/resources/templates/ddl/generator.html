@@ -58,7 +58,7 @@
       .then(result => {
         const resultDiv = document.getElementById('executionResult');
         resultDiv.style.display = 'block';
-        resultDiv.className = result.success ? 'alert alert-success' : 'alert alert-danger';
+        resultDiv.className = result.status === 'success' ? 'alert alert-success' : 'alert alert-danger';
         resultDiv.innerText = result.message;
       });
     }

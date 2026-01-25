@@ -31,11 +31,40 @@
   </div>
 
   <div class="list-group">
-    <div class="list-group-item" th:each="table : ${tables}">
-      <h5 th:text="${table.name}">Table Name</h5>
-      <p class="mb-1" th:text="${#lists.size(table.columns)} + ' column(s)'">Columns</p>
+    <div class="list-group-item d-flex justify-content-between align-items-center" th:each="table : ${tables}">
+      <div>
+        <h5 th:text="${table.name}">Table Name</h5>
+        <p class="mb-1" th:text="${#lists.size(table.columns)} + ' column(s)'">Columns</p>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm"
+              th:data-table-id="${table.id}"
+              th:data-table-name="${table.name}"
+              onclick="deleteTable(this)">
+        <i class="bi bi-trash"></i> 삭제
+      </button>
     </div>
   </div>
+
+  <script>
+    function deleteTable(button) {
+      const tableId = button.dataset.tableId;
+      const tableName = button.dataset.tableName;
+
+      if (!confirm(`'${tableName}' 테이블을 삭제하시겠습니까?\n\n⚠️ 경고: 이 작업은 되돌릴 수 없으며, 테이블과 관련된 모든 칼럼, 제약조건, 인덱스가 함께 삭제됩니다.`)) {
+        return;
+      }
+
+      fetch(`/api/tables/${tableId}`, { method: 'DELETE' })
+        .then(response => {
+          if (response.ok) {
+            location.reload();
+          } else {
+            alert('테이블 삭제에 실패했습니다.');
+          }
+        })
+        .catch(() => alert('테이블 삭제 중 오류가 발생했습니다.'));
+    }
+  </script>
 </div>
 </body>
 </html>

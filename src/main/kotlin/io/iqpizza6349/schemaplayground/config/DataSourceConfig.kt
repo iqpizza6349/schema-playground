@@ -13,6 +13,7 @@ import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator
 import javax.sql.DataSource
 import org.h2.tools.Server
 import org.slf4j.LoggerFactory
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 
 @Configuration
@@ -58,8 +59,8 @@ class DataSourceConfig {
     @Bean(name = ["sandboxJdbcTemplate"])
     fun sandboxJdbcTemplate(
         @Qualifier("sandboxDataSource") dataSource: DataSource
-    ): NamedParameterJdbcTemplate {
-        return NamedParameterJdbcTemplate(dataSource)
+    ): JdbcTemplate {
+        return JdbcTemplate(dataSource)
     }
 
     @Bean(initMethod = "start", destroyMethod = "stop")
