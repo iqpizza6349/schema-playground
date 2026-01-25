@@ -106,7 +106,7 @@
 
     function resetSandbox() {
       if (confirm('Are you sure you want to reset the sandbox database? All data will be lost.')) {
-        fetch('/api/schema/reset', { method: 'POST' })
+        fetch(`/api/schema/reset/[[${project.id}]]`, { method: 'POST' })
         .then(response => response.json())
         .then(result => {
           alert(result.message);

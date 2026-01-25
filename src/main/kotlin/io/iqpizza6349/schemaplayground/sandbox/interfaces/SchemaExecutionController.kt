@@ -35,11 +35,14 @@ class SchemaExecutionController(
         }
     }
 
-    @PostMapping("/reset")
-    fun resetSandbox(requestContext: RequestContext) : Response {
+    @PostMapping("/reset/{projectId}")
+    fun resetSandbox(
+        @PathVariable projectId: Long,
+        requestContext: RequestContext
+    ) : Response {
         return try {
             SuccessResponseFactory.of(
-                result = schemaExecutor.resetSandbox(),
+                result = schemaExecutor.resetSandbox(projectId),
                 requestContext = requestContext
             )
         } catch (e: Exception) {

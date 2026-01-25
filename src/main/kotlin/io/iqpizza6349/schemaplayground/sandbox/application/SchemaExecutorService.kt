@@ -6,14 +6,12 @@ import io.iqpizza6349.schemaplayground.data.query.TableQuery
 import io.iqpizza6349.schemaplayground.project.domain.DatabaseDialect
 import io.iqpizza6349.schemaplayground.project.query.ProjectQuery
 import io.iqpizza6349.schemaplayground.sandbox.command.SchemaCommand
-import io.iqpizza6349.schemaplayground.sandbox.query.SchemaQuery
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 
 @Service
 class SchemaExecutorService(
     private val schemaCommand: SchemaCommand,
-    private val schemaQuery: SchemaQuery,
     private val ddlGeneratorFactory: DDLGeneratorFactory,
     private val projectQuery: ProjectQuery,
     private val tableQuery: TableQuery,
@@ -68,12 +66,8 @@ class SchemaExecutorService(
         }
     }
 
-    fun resetSandbox() {
-        val tables = schemaQuery.findTablesFromPublicSchema()
-
-        tables.forEach { tableName ->
-            schemaCommand.execute("DROP TABLE IF EXISTS $tableName")
-            logger.info("Dropped table: $tableName")
-        }
+    fun resetSandbox(projectId: Long): List<String> {
+        logger.info("Resetting sandbox for project: $projectId")
+        return executeDDL(projectId)
     }
 }
