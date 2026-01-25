@@ -29,6 +29,9 @@ class SQLExecutorService(
         } catch (e: SQLException) {
             logger.error("Error executing query: $sql", e)
             throw IllegalStateException(e.message ?: "Unknown error", e)
+        } catch (e: DataAccessException) {
+            logger.error("Error executing query: $sql", e)
+            throw IllegalStateException(e.message ?: "Unknown error", e)
         }
 
         if (rows.isEmpty()) {
