@@ -17,8 +17,6 @@ class SchemaExecutorService(
     private val ddlGeneratorFactory: DDLGeneratorFactory,
     private val projectQuery: ProjectQuery,
     private val tableQuery: TableQuery,
-    command: SchemaCommand,
-    query: SchemaQuery
 ) {
 
     private val logger = LoggerFactory.getLogger(SchemaExecutorService::class.java)
@@ -47,7 +45,7 @@ class SchemaExecutorService(
                 try {
                     schemaCommand.execute(generator.generateDropTable(table.name))
                     logger.info("Dropped table is exists: ${table.name}")
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     logger.debug("Table ${table.name} did not exist, continuing...")
                 }
 

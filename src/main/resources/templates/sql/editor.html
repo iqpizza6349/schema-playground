@@ -51,7 +51,7 @@
         body: JSON.stringify({ sql })
       })
       .then(response => response.json())
-      .then(result => displayQueryResult(result));
+      .then(response => displayQueryResult(response));
     }
 
     function executeUpdate() {
@@ -62,18 +62,20 @@
         body: JSON.stringify({ sql })
       })
       .then(response => response.json())
-      .then(result => displayUpdateResult(result));
+      .then(response => displayUpdateResult(response));
     }
 
-    function displayQueryResult(result) {
+    function displayQueryResult(response) {
       const resultDiv = document.getElementById('queryResult');
       const contentDiv = document.getElementById('resultContent');
       resultDiv.style.display = 'block';
 
-      if (!result.success) {
-        contentDiv.innerHTML = `<div class="alert alert-danger">${result.error}</div>`;
+      if (response.status !== 'success') {
+        contentDiv.innerHTML = `<div class="alert alert-danger">${response.message}</div>`;
         return;
       }
+
+      const result = response.result;
 
       if (result.rowCount === 0) {
         contentDiv.innerHTML = '<div class="alert alert-info">No results found</div>';
@@ -93,13 +95,13 @@
       contentDiv.innerHTML = html;
     }
 
-    function displayUpdateResult(result) {
+    function displayUpdateResult(response) {
       const resultDiv = document.getElementById('queryResult');
       const contentDiv = document.getElementById('resultContent');
       resultDiv.style.display = 'block';
 
-      const alertClass = result.success ? 'alert-success' : 'alert-danger';
-      contentDiv.innerHTML = `<div class="alert ${alertClass}">${result.message}</div>`;
+      const alertClass = response.status === 'success' ? 'alert-success' : 'alert-danger';
+      contentDiv.innerHTML = `<div class="alert ${alertClass}">${response.message}</div>`;
     }
 
     function resetSandbox() {
