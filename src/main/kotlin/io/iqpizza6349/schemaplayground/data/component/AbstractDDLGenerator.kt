@@ -5,9 +5,23 @@ import io.iqpizza6349.schemaplayground.data.domain.TableDef
 
 abstract class AbstractDDLGenerator : DDLGenerator {
 
-    override fun generateCreateTable(table: TableDef): String {
+    // 스키마 관련 메서드
+    override fun generateCreateSchema(schemaName: String): String {
+        return "CREATE SCHEMA IF NOT EXISTS $schemaName;"
+    }
+
+    override fun generateDropSchema(schemaName: String): String {
+        return "DROP SCHEMA IF EXISTS $schemaName CASCADE;"
+    }
+
+    override fun generateSetSchema(schemaName: String): String {
+        return "SET SCHEMA $schemaName;"
+    }
+
+    override fun generateCreateTable(table: TableDef, schemaName: String?): String {
+        val qualifiedTableName = if (schemaName != null) "$schemaName.${table.name}" else table.name
         val ddlBuilder = StringBuilder()
-        ddlBuilder.append("CREATE TABLE IF NOT EXISTS ${table.name} (${System.lineSeparator()}")
+        ddlBuilder.append("CREATE TABLE IF NOT EXISTS $qualifiedTableName (${System.lineSeparator()}")
 
         val columns = table.columns.map { column ->
             buildColumnDefinition(column)
@@ -50,16 +64,18 @@ abstract class AbstractDDLGenerator : DDLGenerator {
         return ddlBuilder.toString()
     }
 
-    override fun generateCreateIndex(table: TableDef): List<String> {
+    override fun generateCreateIndex(table: TableDef, schemaName: String?): List<String> {
+        val qualifiedTableName = if (schemaName != null) "$schemaName.${table.name}" else table.name
         return table.indexes.map { index ->
             val uniqueKeyword = if (index.unique) "UNIQUE" else ""
             val columns = index.columnNames.joinToString(", ")
-            "CREATE ${uniqueKeyword} INDEX ${index.name} ON ${table.name} ($columns);"
+            "CREATE ${uniqueKeyword} INDEX ${index.name} ON $qualifiedTableName ($columns);"
         }
     }
 
-    override fun generateDropTable(tableName: String): String {
-        return "DROP TABLE IF EXISTS ${tableName};"
+    override fun generateDropTable(tableName: String, schemaName: String?): String {
+        val qualifiedTableName = if (schemaName != null) "$schemaName.$tableName" else tableName
+        return "DROP TABLE IF EXISTS $qualifiedTableName;"
     }
 
 

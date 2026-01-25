@@ -45,9 +45,9 @@
     function generateDDL() {
       const dialect = document.getElementById('dialectSelect').value;
       fetch(`/api/ddl/projects/${projectId}?dialect=${dialect}`)
-      .then(response => response.text())
-      .then(ddl => {
-        document.getElementById('ddlOutput').innerText = ddl;
+      .then(response => response.json())
+      .then(response => {
+        document.getElementById('ddlOutput').innerText = response.result;
       })
       .catch(err => alert('Failed to generate DDL'));
     }

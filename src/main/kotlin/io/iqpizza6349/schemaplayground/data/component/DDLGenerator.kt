@@ -8,12 +8,20 @@ import io.iqpizza6349.schemaplayground.data.domain.TableDef
  */
 interface DDLGenerator {
 
-    fun generateCreateTable(table: TableDef) : String
+    // 스키마 관련 메서드
+    fun generateCreateSchema(schemaName: String): String
 
-    fun generateCreateIndex(table: TableDef) : List<String>
+    fun generateDropSchema(schemaName: String): String
 
-    fun generateDropTable(tableName: String) : String
+    fun generateSetSchema(schemaName: String): String
 
-    fun mapLogicalType(logicalType: LogicalType, length: Int?, scale: Int?) : String
+    // 테이블 관련 메서드 (스키마 지원)
+    fun generateCreateTable(table: TableDef, schemaName: String? = null): String
+
+    fun generateCreateIndex(table: TableDef, schemaName: String? = null): List<String>
+
+    fun generateDropTable(tableName: String, schemaName: String? = null): String
+
+    fun mapLogicalType(logicalType: LogicalType, length: Int?, scale: Int?): String
 
 }
