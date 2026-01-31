@@ -39,6 +39,7 @@ create table if not exists table_column (
     is_nullable boolean,
     default_value varchar(255),
     auto_increment boolean default false,
+    ordinal int not null default 0,
 
     constraint table_column_pk primary key (table_id, name)
 );

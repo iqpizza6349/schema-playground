@@ -103,6 +103,7 @@ class TableQueryImpl(
                 SELECT name, logical_type, column_length, column_scale, is_nullable, default_value, auto_increment
                 FROM table_column
                 WHERE table_id = :table_id
+                order by ordinal
             """.trimIndent(),
             params { put("table_id", tableId) }
         ) { rs, _ ->

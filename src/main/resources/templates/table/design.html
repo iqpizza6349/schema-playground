@@ -44,6 +44,7 @@
             <table class="table table-sm table-hover" id="columnTable">
               <thead>
                 <tr>
+                  <th style="width: 40px"></th> <!--- 드래그 핸들열 -->
                   <th>Name</th>
                   <th>Type</th>
                   <th>Length</th>
@@ -264,7 +265,15 @@
       tbody.innerHTML = columns.map((col, idx) => {
         const isPk = primaryKeyColumns.includes(col.name);
         return `
-          <tr class="${isPk ? 'table-warning' : ''}">
+          <tr class="${isPk ? 'table-warning' : ''}"
+              draggable='true' data-index='${idx}'
+              ondragstart="handleDragStart(event)"
+              ondragover='handleDragOver(event)'
+              ondrop="handleDrop(event)"
+              ondragend='handleDragEnd(event)'>
+            <td class="drag-handle" style="cursor: grab">
+              <i class="bi bi-grip-vertical"></i>
+            </td>
             <td>
               ${col.name}
               ${isPk ? '<span class="badge bg-primary ms-1">PK</span>' : ''}
@@ -601,14 +610,15 @@
       }
 
       const payload = {
-        columns: columns.map(col => ({
+        columns: columns.map((col, idx) => ({
           name: col.name,
           logicalType: col.logicalType,
           length: col.length || null,
           scale: col.scale || null,
           nullable: col.nullable,
           autoIncrement: col.autoIncrement || false,
-          defaultValue: col.defaultValue || null
+          defaultValue: col.defaultValue || null,
+          ordinal: idx
         })),
         primaryKey: primaryKeyColumns.length > 0 ? { columnNames: primaryKeyColumns } : null,
         uniqueConstraints: uniqueConstraints.filter(uk => uk.columnNames.length > 0),
@@ -627,6 +637,42 @@
           response.json().then(data => alert('Failed to save: ' + (data.errorMessage || 'Unknown error')));
         }
       });
+    }
+
+    let draggedIndex = null;
+
+    function handleDragStart(event) {
+      draggedIndex = parseInt(event.target.closest('tr').dataset.index);
+      event.target.closest('tr').classList.add('dragged');
+    }
+
+    function handleDragOver(event) {
+      event.preventDefault();
+      const row = event.target.closest('tr')
+      if (row) {
+        row.classList.add('drag-over');
+      }
+    }
+
+    function handleDrop(event) {
+      event.preventDefault();
+      const targetIndex = parseInt(event.target.closest('tr').dataset.index);
+      if (draggedIndex === null || draggedIndex === targetIndex) {
+        return;
+      }
+
+      // 배열 재정렬
+      const [draggedColumn] = columns.splice(draggedIndex, 1);
+      columns.splice(targetIndex, 0, draggedColumn);
+
+      renderAll();
+    }
+
+    function handleDragEnd(event) {
+      document.querySelectorAll('#columnTableBody tr').forEach(row => {
+        row.classList.remove('dragging', 'drag-over');
+      });
+      draggedIndex = null;
     }
   </script>
 </div>

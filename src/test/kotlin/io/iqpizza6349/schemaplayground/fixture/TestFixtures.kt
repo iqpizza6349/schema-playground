@@ -44,7 +44,8 @@ object TestFixtures {
         scale: Int? = null,
         nullable: Boolean = true,
         defaultValue: String? = null,
-        autoIncrement: Boolean = false
+        autoIncrement: Boolean = false,
+        ordinal: Int = 0,
     ): ColumnDef = ColumnDef(
         name = name,
         logicalType = logicalType,
@@ -52,7 +53,8 @@ object TestFixtures {
         scale = scale,
         nullable = nullable,
         defaultValue = defaultValue,
-        autoIncrement = autoIncrement
+        autoIncrement = autoIncrement,
+        ordinal = ordinal
     )
 
     fun createPrimaryKey(

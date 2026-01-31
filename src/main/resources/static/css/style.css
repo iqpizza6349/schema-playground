@@ -43,3 +43,16 @@ pre {
 .alert {
   border-radius: 0.25rem;
 }
+
+.dragging {
+  opacity: 0.5;
+  background-color: #e3f24d !important;
+}
+
+.drag-over {
+  border-top: 2px solid #0d6efd;
+}
+
+.drag-handle:hover {
+  border-color: #f8f9fa;
+}

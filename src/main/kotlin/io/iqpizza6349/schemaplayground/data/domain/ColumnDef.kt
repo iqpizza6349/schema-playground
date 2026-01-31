@@ -8,4 +8,5 @@ data class ColumnDef(
     val nullable: Boolean = true,
     val defaultValue: String? = null,
     val autoIncrement: Boolean = false,
+    val ordinal: Int = 0
 )
