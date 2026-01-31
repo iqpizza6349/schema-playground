@@ -7,4 +7,5 @@ data class ColumnDef(
     val scale: Int? = null,
     val nullable: Boolean = true,
     val defaultValue: String? = null,
+    val autoIncrement: Boolean = false,
 )

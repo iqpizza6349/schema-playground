@@ -48,6 +48,7 @@
                   <th>Type</th>
                   <th>Length</th>
                   <th>Nullable</th>
+                  <th>Auto Inc</th>
                   <th>Default</th>
                   <th>Actions</th>
                 </tr>
@@ -138,37 +139,37 @@
             <div class="row">
               <div class="col-6">
                 <div class="form-check">
-                  <input class="form-check-input" type="radio" name="logicalType" id="typeSTRING" value="STRING" checked>
+                  <input class="form-check-input" type="radio" name="logicalType" id="typeSTRING" value="STRING" checked onchange="updateAutoIncrementState()">
                   <label class="form-check-label" for="typeSTRING">STRING</label>
                 </div>
                 <div class="form-check">
-                  <input class="form-check-input" type="radio" name="logicalType" id="typeINT" value="INT">
+                  <input class="form-check-input" type="radio" name="logicalType" id="typeINT" value="INT" onchange="updateAutoIncrementState()">
                   <label class="form-check-label" for="typeINT">INT</label>
                 </div>
                 <div class="form-check">
-                  <input class="form-check-input" type="radio" name="logicalType" id="typeLONG" value="LONG">
+                  <input class="form-check-input" type="radio" name="logicalType" id="typeLONG" value="LONG" onchange="updateAutoIncrementState()">
                   <label class="form-check-label" for="typeLONG">LONG</label>
                 </div>
                 <div class="form-check">
-                  <input class="form-check-input" type="radio" name="logicalType" id="typeDECIMAL" value="DECIMAL">
+                  <input class="form-check-input" type="radio" name="logicalType" id="typeDECIMAL" value="DECIMAL" onchange="updateAutoIncrementState()">
                   <label class="form-check-label" for="typeDECIMAL">DECIMAL</label>
                 </div>
               </div>
               <div class="col-6">
                 <div class="form-check">
-                  <input class="form-check-input" type="radio" name="logicalType" id="typeDATE" value="DATE">
+                  <input class="form-check-input" type="radio" name="logicalType" id="typeDATE" value="DATE" onchange="updateAutoIncrementState()">
                   <label class="form-check-label" for="typeDATE">DATE</label>
                 </div>
                 <div class="form-check">
-                  <input class="form-check-input" type="radio" name="logicalType" id="typeTIME" value="TIME">
+                  <input class="form-check-input" type="radio" name="logicalType" id="typeTIME" value="TIME" onchange="updateAutoIncrementState()">
                   <label class="form-check-label" for="typeTIME">TIME</label>
                 </div>
                 <div class="form-check">
-                  <input class="form-check-input" type="radio" name="logicalType" id="typeTIMESTAMP" value="TIMESTAMP">
+                  <input class="form-check-input" type="radio" name="logicalType" id="typeTIMESTAMP" value="TIMESTAMP" onchange="updateAutoIncrementState()">
                   <label class="form-check-label" for="typeTIMESTAMP">TIMESTAMP</label>
                 </div>
                 <div class="form-check">
-                  <input class="form-check-input" type="radio" name="logicalType" id="typeBOOLEAN" value="BOOLEAN">
+                  <input class="form-check-input" type="radio" name="logicalType" id="typeBOOLEAN" value="BOOLEAN" onchange="updateAutoIncrementState()">
                   <label class="form-check-label" for="typeBOOLEAN">BOOLEAN</label>
                 </div>
               </div>
@@ -191,6 +192,11 @@
           <div class="mb-3 form-check">
             <input type="checkbox" class="form-check-input" id="colNullable" checked>
             <label class="form-check-label" for="colNullable">Nullable</label>
+          </div>
+          <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" id="colAutoIncrement">
+            <label class="form-check-label" for="colAutoIncrement">Auto Increment</label>
+            <small class="form-text text-muted d-block">INT, LONG 타입에서만 사용 가능</small>
           </div>
           <div class="mb-3">
             <label class="form-label">Default Value</label>
@@ -266,6 +272,7 @@
             <td>${col.logicalType}</td>
             <td>${col.length || '-'}</td>
             <td>${col.nullable ? 'Yes' : '<strong>No</strong>'}</td>
+            <td>${col.autoIncrement ? '<span class="badge bg-info">AI</span>' : '-'}</td>
             <td>${col.defaultValue || '-'}</td>
             <td>
               <button class="btn btn-sm btn-outline-primary" onclick="editColumn(${idx})">
@@ -470,6 +477,7 @@
         document.getElementById('colLength').value = col.length || '';
         document.getElementById('colScale').value = col.scale || '';
         document.getElementById('colNullable').checked = col.nullable;
+        document.getElementById('colAutoIncrement').checked = col.autoIncrement || false;
         document.getElementById('colDefault').value = col.defaultValue || '';
       } else {
         document.getElementById('colName').value = '';
@@ -477,7 +485,20 @@
         document.getElementById('colLength').value = '';
         document.getElementById('colScale').value = '';
         document.getElementById('colNullable').checked = true;
+        document.getElementById('colAutoIncrement').checked = false;
         document.getElementById('colDefault').value = '';
+      }
+      updateAutoIncrementState();
+    }
+
+    function updateAutoIncrementState() {
+      const selectedType = document.querySelector('input[name="logicalType"]:checked').value;
+      const autoIncrementCheckbox = document.getElementById('colAutoIncrement');
+      const isValidType = selectedType === 'INT' || selectedType === 'LONG';
+
+      autoIncrementCheckbox.disabled = !isValidType;
+      if (!isValidType) {
+        autoIncrementCheckbox.checked = false;
       }
     }
 
@@ -502,12 +523,22 @@
         return;
       }
 
+      const logicalType = document.querySelector('input[name="logicalType"]:checked').value;
+      const autoIncrement = document.getElementById('colAutoIncrement').checked;
+
+      // Auto Increment 유효성 검증
+      if (autoIncrement && logicalType !== 'INT' && logicalType !== 'LONG') {
+        alert('Auto Increment is only supported for INT and LONG types');
+        return;
+      }
+
       const col = {
         name: colName,
-        logicalType: document.querySelector('input[name="logicalType"]:checked').value,
+        logicalType: logicalType,
         length: document.getElementById('colLength').value ? parseInt(document.getElementById('colLength').value) : null,
         scale: document.getElementById('colScale').value ? parseInt(document.getElementById('colScale').value) : null,
         nullable: document.getElementById('colNullable').checked,
+        autoIncrement: autoIncrement,
         defaultValue: document.getElementById('colDefault').value || null
       };
 
@@ -576,6 +607,7 @@
           length: col.length || null,
           scale: col.scale || null,
           nullable: col.nullable,
+          autoIncrement: col.autoIncrement || false,
           defaultValue: col.defaultValue || null
         })),
         primaryKey: primaryKeyColumns.length > 0 ? { columnNames: primaryKeyColumns } : null,

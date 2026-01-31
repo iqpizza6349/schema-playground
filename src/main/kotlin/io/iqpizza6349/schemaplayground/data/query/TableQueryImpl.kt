@@ -100,7 +100,7 @@ class TableQueryImpl(
     private fun findColumnsByTableId(tableId: Long): List<ColumnDef> {
         return jdbcTemplate.query(
             """
-                SELECT name, logical_type, column_length, column_scale, is_nullable, default_value
+                SELECT name, logical_type, column_length, column_scale, is_nullable, default_value, auto_increment
                 FROM table_column
                 WHERE table_id = :table_id
             """.trimIndent(),
@@ -112,7 +112,8 @@ class TableQueryImpl(
                 length = rs.getObject("column_length") as? Int,
                 scale = rs.getObject("column_scale") as? Int,
                 nullable = rs.getBoolean("is_nullable"),
-                defaultValue = rs.getString("default_value")
+                defaultValue = rs.getString("default_value"),
+                autoIncrement = rs.getBoolean("auto_increment")
             )
         }
     }

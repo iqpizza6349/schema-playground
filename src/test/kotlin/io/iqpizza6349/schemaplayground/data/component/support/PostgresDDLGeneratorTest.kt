@@ -208,6 +208,57 @@ class PostgresDDLGeneratorTest {
     }
 
     @Nested
+    @DisplayName("Auto Increment DDL 생성")
+    inner class AutoIncrementTest {
+
+        @Test
+        @DisplayName("Auto Increment LONG -> BIGSERIAL")
+        fun generateAutoIncrementBigserial() {
+            val table = TestFixtures.createTable(
+                name = "users",
+                columns = listOf(
+                    TestFixtures.createColumn("id", LogicalType.LONG, nullable = false, autoIncrement = true)
+                )
+            )
+
+            val ddl = generator.generateCreateTable(table)
+
+            assertThat(ddl).contains("id BIGSERIAL NOT NULL")
+        }
+
+        @Test
+        @DisplayName("Auto Increment INT -> SERIAL")
+        fun generateAutoIncrementSerial() {
+            val table = TestFixtures.createTable(
+                name = "users",
+                columns = listOf(
+                    TestFixtures.createColumn("id", LogicalType.INT, nullable = false, autoIncrement = true)
+                )
+            )
+
+            val ddl = generator.generateCreateTable(table)
+
+            assertThat(ddl).contains("id SERIAL NOT NULL")
+        }
+
+        @Test
+        @DisplayName("Auto Increment가 true면 defaultValue 무시")
+        fun autoIncrementIgnoresDefaultValue() {
+            val table = TestFixtures.createTable(
+                name = "users",
+                columns = listOf(
+                    TestFixtures.createColumn("id", LogicalType.LONG, nullable = false, autoIncrement = true, defaultValue = "100")
+                )
+            )
+
+            val ddl = generator.generateCreateTable(table)
+
+            assertThat(ddl).contains("id BIGSERIAL NOT NULL")
+            assertThat(ddl).doesNotContain("DEFAULT 100")
+        }
+    }
+
+    @Nested
     @DisplayName("H2와 PostgreSQL의 차이점")
     inner class DifferenceFromH2Test {
 

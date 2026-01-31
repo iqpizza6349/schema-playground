@@ -48,20 +48,31 @@ abstract class AbstractDDLGenerator : DDLGenerator {
         return ddlBuilder.toString()
     }
 
-    private fun buildColumnDefinition(column: ColumnDef) : String {
+    protected open fun buildColumnDefinition(column: ColumnDef) : String {
         val ddlBuilder = StringBuilder()
         ddlBuilder.append("\t${column.name} ")
-        ddlBuilder.append(mapLogicalType(column.logicalType, column.length, column.scale))
+
+        if (column.autoIncrement) {
+            ddlBuilder.append(buildAutoIncrementType(column))
+        } else {
+            ddlBuilder.append(mapLogicalType(column.logicalType, column.length, column.scale))
+        }
 
         if (!column.nullable) {
             ddlBuilder.append(" NOT NULL")
         }
 
-        if (column.defaultValue != null) {
+        // autoIncrement가 true면 defaultValue 무시
+        if (column.defaultValue != null && !column.autoIncrement) {
             ddlBuilder.append(" DEFAULT ${column.defaultValue}")
         }
 
         return ddlBuilder.toString()
+    }
+
+    protected open fun buildAutoIncrementType(column: ColumnDef): String {
+        // 기본 구현: 일반 타입 반환 (서브클래스에서 오버라이드)
+        return mapLogicalType(column.logicalType, column.length, column.scale)
     }
 
     override fun generateCreateIndex(table: TableDef, schemaName: String?): List<String> {

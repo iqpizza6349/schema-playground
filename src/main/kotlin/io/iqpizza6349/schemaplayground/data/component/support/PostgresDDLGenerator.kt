@@ -1,6 +1,7 @@
 package io.iqpizza6349.schemaplayground.data.component.support
 
 import io.iqpizza6349.schemaplayground.data.component.AbstractDDLGenerator
+import io.iqpizza6349.schemaplayground.data.domain.ColumnDef
 import io.iqpizza6349.schemaplayground.data.domain.LogicalType
 
 class PostgresDDLGenerator : AbstractDDLGenerator() {
@@ -28,6 +29,14 @@ class PostgresDDLGenerator : AbstractDDLGenerator() {
             LogicalType.TIME -> "TIME"
             LogicalType.TIMESTAMP -> "TIMESTAMP"
             LogicalType.BOOLEAN -> "BOOLEAN"
+        }
+    }
+
+    override fun buildAutoIncrementType(column: ColumnDef): String {
+        return when (column.logicalType) {
+            LogicalType.INT -> "SERIAL"
+            LogicalType.LONG -> "BIGSERIAL"
+            else -> mapLogicalType(column.logicalType, column.length, column.scale)
         }
     }
 }

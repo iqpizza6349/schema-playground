@@ -43,14 +43,16 @@ object TestFixtures {
         length: Int? = 255,
         scale: Int? = null,
         nullable: Boolean = true,
-        defaultValue: String? = null
+        defaultValue: String? = null,
+        autoIncrement: Boolean = false
     ): ColumnDef = ColumnDef(
         name = name,
         logicalType = logicalType,
         length = length,
         scale = scale,
         nullable = nullable,
-        defaultValue = defaultValue
+        defaultValue = defaultValue,
+        autoIncrement = autoIncrement
     )
 
     fun createPrimaryKey(
