@@ -14,8 +14,8 @@ class ColumnCommandImpl(
     override fun insert(tableId: Long, column: ColumnDef): ColumnDef {
         jdbcTemplate.update(
             """
-                INSERT INTO table_column (table_id, name, logical_type, column_length, column_scale, is_nullable, default_value)
-                VALUES (:table_id, :name, :logical_type, :length, :scale, :nullable, :default_value)
+                INSERT INTO table_column (table_id, name, logical_type, column_length, column_scale, is_nullable, default_value, auto_increment, ordinal)
+                VALUES (:table_id, :name, :logical_type, :length, :scale, :nullable, :default_value, :auto_increment, :ordinal)
             """.trimIndent(),
             params {
                 put("table_id", tableId)
@@ -25,6 +25,8 @@ class ColumnCommandImpl(
                 put("scale", column.scale)
                 put("nullable", column.nullable)
                 put("default_value", column.defaultValue)
+                put("auto_increment", column.autoIncrement)
+                put("ordinal", column.ordinal)
             }
         )
         return column
@@ -35,7 +37,7 @@ class ColumnCommandImpl(
             """
                 UPDATE table_column
                 SET logical_type = :logical_type, column_length = :length, column_scale = :scale,
-                    is_nullable = :nullable, default_value = :default_value
+                    is_nullable = :nullable, default_value = :default_value, auto_increment = :auto_increment
                 WHERE table_id = :table_id
                   AND name = :name
             """.trimIndent(),
@@ -47,6 +49,7 @@ class ColumnCommandImpl(
                 put("scale", column.scale)
                 put("nullable", column.nullable)
                 put("default_value", column.defaultValue)
+                put("auto_increment", column.autoIncrement)
             }
         )
     }

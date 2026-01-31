@@ -34,7 +34,9 @@ data class ColumnRequest(
     val length: Int? = null,
     val scale: Int? = null,
     val nullable: Boolean = true,
-    val defaultValue: String? = null
+    val defaultValue: String? = null,
+    val autoIncrement: Boolean = false,
+    val ordinal: Int = 0
 ) {
     fun toDomain(): ColumnDef = ColumnDef(
         name = name,
@@ -42,7 +44,9 @@ data class ColumnRequest(
         length = length,
         scale = scale,
         nullable = nullable,
-        defaultValue = defaultValue
+        defaultValue = defaultValue,
+        autoIncrement = autoIncrement,
+        ordinal = ordinal
     )
 }
 
